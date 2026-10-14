@@ -1,0 +1,278 @@
+# 9.7 IPv6 Addresses and Networks
+
+## 1. Why IPv6 Exists
+
+- IPv4 uses 32-bit addresses, providing approximately \(2^{32}\) = 4.3 billion addresses.
+    
+- The number of available IPv4 addresses is insufficient for the scale of the modern internet.
+    
+- IPv6 was developed by the IETF to address this limitation.
+    
+
+|Feature|IPv4|IPv6|
+|---|---|---|
+|Address size|32 bits|128 bits|
+|Address representation|Decimal|Hexadecimal|
+|Address capacity|~4.3 billion|\(2^{128}\)|
+|Subnet notation|CIDR (e.g., `/24`)|CIDR (e.g., `/64`)|
+|Example|`192.168.1.10`|`2001:db8:a0b:12f0::8b6e`|
+
+## 2. IPv6 Address Structure
+
+An IPv6 address contains 128 bits, represented as eight groups of 16 bits each. Each group contains four hexadecimal digits, separated by colons.
+
+Example in full form:
+
+```
+2001:0db8:0a0b:12f0:0000:0000:0000:8b6e
+```
+
+Each hexadecimal digit represents 4 bits, so each group of four hexadecimal digits represents 16 bits.
+
+### IPv6 address abbreviation rules
+
+Rule 1: Remove leading zeros
+
+You can remove zeros at the beginning of any group, but not zeros at the end.
+
+```
+0db8 → db8
+0a0b → a0b
+0000 → 0
+```
+
+Rule 2: Replace consecutive zero groups with `::`
+
+One continuous sequence of zero groups can be replaced with `::` in an IPv6 address. This can only be done once per address, because using it multiple times would make the original address ambiguous.
+
+Full address:
+
+```
+2001:0db8:0a0b:12f0:0000:0000:0000:8b6e
+```
+
+Abbreviated address:
+
+```
+2001:db8:a0b:12f0::8b6e
+```
+
+Key takeaway: `::` represents one or more consecutive groups of zeros.
+
+## 3. IPv6 Subnets and Interface IDs
+
+IPv6 uses CIDR notation, just like IPv4. The prefix length identifies how many bits belong to the network prefix.
+
+A common IPv6 subnet is `/64`, which divides the 128-bit address into two 64-bit sections.
+
+## 64 bits
+
+Subnet prefix
+
+Identifies the network
+
+## 64 bits
+
+Interface ID
+
+Identifies an interface within the subnet
+
+Example: 2001:db8:8500:e000:52b6:59cc:74e9:8b6e/64
+
+For example:
+
+```
+2001:db8:8500:e000:52b6:59cc:74e9:8b6e/64
+|----------- Subnet -----------| |------ Interface ID ------|
+```
+
+- Subnet prefix: `2001:db8:8500:e000`
+    
+- Interface ID: `52b6:59cc:74e9:8b6e`
+    
+- `/64`: The first 64 bits represent the subnet prefix.
+    
+
+The interface ID identifies an interface within the subnet. It is not necessarily a permanent identifier for a physical device.
+
+## 4. Types of IPv6 Addresses
+
+A host typically has at least two IPv6 addresses: a global unicast address and a link-local address.
+
+### A. Global unicast address
+
+- Used for communication across networks, including the internet.
+    
+- Has global scope, meaning it can be routed between networks.
+    
+- Addresses in the global unicast range use the prefix `2000::/3`.
+    
+- Their first hexadecimal digit is `2` or `3`.
+    
+
+Example:
+
+```
+2001:db8:8500:e:52b6:59cc:74e9:8b6e/64
+```
+
+`2001:...` falls within the global unicast prefix range. However, `2001:db8::/32` is reserved for documentation and examples, not real public internet addressing.
+
+### B. Link-local address
+
+- Used for communication on the local network link.
+    
+- Not routed by routers to other network links.
+    
+- Automatically configured on IPv6-enabled interfaces in typical systems.
+    
+- Uses the prefix `fe80::/10`.
+    
+
+Example:
+
+```
+fe80::d05c:97f9:7be8:bca/64
+```
+
+For a typical `/64` link-local subnet, the network prefix appears as `fe80::/64`.
+
+Important distinction: `fe80::/10` is the reserved link-local address range, whereas `fe80::/64` is the typical link-local subnet shown in a host's routing configuration.
+
+## 5. Viewing IPv6 Configuration on Linux
+
+Linux uses the `ip` command to display and manage network configuration.
+
+### Display IPv6 addresses
+
+```
+ip -6 address show
+```
+
+- `ip` — Network configuration utility.
+    
+- `-6` — Restricts the output to IPv6.
+    
+- `address show` — Displays addresses assigned to network interfaces.
+    
+
+Example output:
+
+```
+inet6 ::1/128 scope host
+inet6 2001:db8:8500:e:52b6:59cc:74e9:8b6e/64 scope global
+inet6 fe80::d05c:97f9:7be8:bca/64 scope link
+```
+
+Interpretation:
+
+|Address|Meaning|
+|---|---|
+|`::1/128`|IPv6 loopback address; equivalent to IPv4 `127.0.0.1`|
+|`2001:.../64`|Global-scope unicast address|
+|`fe80::.../64`|Link-local address|
+|`scope host`|Address is valid only on the local host|
+|`scope global`|Address has global scope|
+|`scope link`|Address is valid on the local network link|
+
+A single network interface can have multiple IPv6 addresses with different scopes.
+
+## 6. Viewing IPv6 Routing Tables
+
+Use:
+
+```
+ip -6 route show
+```
+
+This displays the IPv6 routing table, which tells the kernel where to send packets based on their destination.
+
+Example:
+
+```
+::1 dev lo proto kernel metric 256
+2001:db8:8500:e::/64 dev enp0s31f6 proto ra metric 100
+fe80::/64 dev enp0s31f6 proto kernel metric 100
+default via fe80::800d:7bff:feb8:14a0 dev enp0s31f6
+```
+
+### Understanding the routes
+
+1. Loopback route
+
+```
+::1 dev lo
+```
+
+Traffic destined for the host's own IPv6 loopback address uses the loopback interface, `lo`.
+
+2. Connected global subnet
+
+```
+2001:db8:8500:e::/64 dev enp0s31f6
+```
+
+The kernel knows that destinations matching this subnet are directly reachable through `enp0s31f6`.
+
+3. Connected link-local subnet
+
+```
+fe80::/64 dev enp0s31f6
+```
+
+The kernel uses the same network interface to communicate with link-local destinations on the local link.
+
+4. Default route
+
+```
+default via fe80::800d:7bff:feb8:14a0 dev enp0s31f6
+```
+
+The default route is used when no more specific route matches the destination.
+
+In IPv6, the default route is represented by:
+
+```
+::/0
+```
+
+The gateway is the router's link-local address:
+
+```
+fe80::800d:7bff:feb8:14a0
+```
+
+### Why use a link-local address as the default gateway?
+
+A router's link-local address is valid on the local link and can be used as the next hop without depending on its global IPv6 address.
+
+If the router's global address changes, its link-local address can remain the same. This simplifies local routing configuration.
+
+Remember: The kernel chooses a route based on the destination address, preferring the most specific matching prefix. The order of entries in the routing table does not determine which route wins.
+
+## 7. Dual-Stack Networks
+
+A dual-stack network supports both IPv4 and IPv6 simultaneously.
+
+```
+          Application
+               |
+       Network protocols
+          /        \
+       IPv4        IPv6
+          \        /
+        Network interface
+```
+
+- IPv4 and IPv6 operate independently.
+    
+- A host can have both an IPv4 address and multiple IPv6 addresses.
+    
+- Applications can choose IPv4 or IPv6 when connecting to a remote host.
+    
+- Applications written for IPv4 do not automatically support IPv6; they must use appropriate APIs and address handling.
+    
+- Most modern operating systems, applications, and servers support IPv6.
+    
+
+Key takeaway: Dual-stack allows a gradual transition from IPv4 to IPv6 without requiring the entire network to switch protocols at once.
