@@ -437,9 +437,8 @@ At this point, BIOS transfers execution to the bootloader.
 
 Recall the Real Mode physical address formula:
 
-$$  
-\text = (\text \times 16) + \text  
-$$
+$\[ \boxed{\text{Physical Address} = (\text{Segment} \times 16) + \text{Offset}} \]$
+
 
 Both the segment and offset are 16-bit values.
 
@@ -453,7 +452,7 @@ Offset  = 0xFFFF
 Calculating:
 
 $$  
-(0xFFFF \times 16) + 0xFFFF  
+(0xFFFF x  16) + 0xFFFF  
 $$
 
 $$  
