@@ -639,7 +639,7 @@ Let's connect everything we've learned.
               EIP = 0xFFF0
                       |
                       v
-              RESET VECTOR
+              RESET VECTOR (The Reset Vector is the memory location where the CPU expects to find its first instruction after a hardware reset.)
                0xFFFFFFF0
                       |
                       v
