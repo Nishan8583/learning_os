@@ -94,7 +94,7 @@ The Reset Vector contains a jump instruction that transfers execution to the BIO
 
 The Reset Vector is only 16 bytes below the 4 GB address boundary. There isn't enough room to store the entire BIOS initialization code there.
 
-Instead, the CPU executes a small jump instruction that redirects execution to the actual firmware code.
+Instead, the CPU executes a small jump instruction that redirects execution to the actual firmware code. (From What I understand, from hear on out the Real Mode Addressing formuale is used now)
 
 ### **Example from coreboot**
 

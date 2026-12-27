@@ -520,7 +520,7 @@ There are two separate responsibilities:
 We have now reached the point where the Linux kernel starts executing its own setup code. The next section can explore what happens inside `arch/x86/boot/`.
 
 ---
-# UEIF
+# UEFI
 The main difference is **who loads the bootloader and where the bootloader lives.**
 
 With traditional BIOS, the firmware looks for bootloader code in the disk's boot sector (MBR). With UEFI, the firmware understands filesystems and can directly load an EFI executable (`.efi`) from an EFI System Partition (ESP).
