@@ -2,7 +2,7 @@
 
 ## **1. Heap Initialization**
 
-After preparing the **stack** and **BSS section** in `header.S`, the kernel initializes its heap using the `init_heap()` function.
+After preparing the **stack** and **BSS section** in `header.S`, the kernel initializes its heap using the `init_heap()` function [here](https://github.com/torvalds/linux/blob/4282ca8931bb8199f569bb2bb46752b22b6b31f4/arch/x86/boot/main.c#L118).
 
 The heap is required for dynamic memory allocation during the kernel setup process.
 
